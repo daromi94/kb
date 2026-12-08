@@ -10,7 +10,7 @@ Consider a motherboard with one CPU socket:
 
 ```text
 +----------------------------------------+
-|              MOTHERBOARD               |
+| MOTHERBOARD                            |
 |                                        |
 |      +--------------------------+      |
 |      |        CPU SOCKET        |      |
@@ -25,7 +25,7 @@ Consider a motherboard with one CPU socket:
 |      |    +----------------+    |      |
 |      +--------------------------+      |
 |                                        |
-|      RAM                 PCIe slots    |
+|      RAM               PCIe slots      |
 |                                        |
 +----------------------------------------+
 ```

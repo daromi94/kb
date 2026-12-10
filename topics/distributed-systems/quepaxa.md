@@ -71,7 +71,7 @@ OK   OK   OK   OK
 
 Healthy majority: YES
 Active leader:    NO
-Commit progress:   HALTED
+Commit progress:  HALTED
 ```
 
 The system possesses sufficient physical resources to reach consensus, but its coordination protocol temporarily prevents it from doing so.
@@ -114,12 +114,12 @@ Proposer A starts another attempt with a higher ballot.
 ```text
 Time      Proposer A       Proposer B
 ---------------------------------------
-t0       Ballot 10
-t1                        Ballot 11
-t2       Ballot 12
-t3                        Ballot 13
-t4       Ballot 14
-t5                        Ballot 15
+t0        Ballot 10
+t1                         Ballot 11
+t2        Ballot 12
+t3                         Ballot 13
+t4        Ballot 14
+t5                         Ballot 15
 ```
 
 Each proposer can invalidate the other's ongoing attempt.
@@ -161,7 +161,7 @@ Replica A                     Replica B
     |                             |
     |---------- Request --------->|
     |                             |
-    |          No response        |
+    |         No response         |
     |                             |
     ?                             ?
 ```
@@ -220,23 +220,23 @@ Every replica can participate in driving consensus. **One replica is designated 
 ```text
 Raft / Multi-Paxos
 
-                     Leader
-                       |
-        +--------------+--------------+
-        |              |              |
-        v              v              v
-        R1             R2             R3
+                 Leader
+                   |
+    +--------------+--------------+
+    |              |              |
+    v              v              v
+    R1             R2             R3
 
 QuePaxa
 
-    Preferred
-     proposer       Proposer       Proposer
-        A              B              C
-        |              |              |
-        +--------------+--------------+
-                       |
-                       v
-                Recorder quorum
+Preferred
+ proposer       Proposer       Proposer
+    A              B              C
+    |              |              |
+    +--------------+--------------+
+                   |
+                   v
+            Recorder quorum
 ```
 
 QuePaxa introduces two logical roles:
@@ -568,7 +568,7 @@ They must adopt it.
 The leader can therefore decide after just one round trip.
 
 ```text
-Leader                  Recorder quorum
+Leader              Recorder quorum
   |                        |
   |------- Propose ------->|
   |                        |
@@ -797,9 +797,9 @@ For example:
 ```text
 Replica      CPU utilization     Network conditions
 ---------------------------------------------------
-A (leader)        95%            Congested
-B                 30%            Healthy
-C                 25%            Healthy
+A (leader)         95%           Congested
+B                  30%           Healthy
+C                  25%           Healthy
 ```
 
 A might still send heartbeats frequently enough to retain leadership.
@@ -1044,13 +1044,13 @@ The decision comes down to the relative cost of two failure modes:
 Raft:
 
     Temporary loss of progress
-               vs.
+                   vs.
     Simpler steady-state coordination
 
 QuePaxa:
 
     Additional work during degradation
-               vs.
+                   vs.
     Continued consensus progress
 ```
 

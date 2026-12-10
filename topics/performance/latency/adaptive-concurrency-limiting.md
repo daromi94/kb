@@ -1008,25 +1008,25 @@ The underlying engineering principle is the same: regulate outstanding work acco
 **The fundamental objective is to distinguish productive concurrency from congestion-producing concurrency.**
 
 ```text
-              Outstanding work
-                     |
-        +------------+------------+
-        |                         |
-        v                         v
- Productive work             Excess work
-        |                         |
-        v                         v
-    Throughput                 Queueing
-                                  |
-                                  v
-                          Latency inflation
-                                  |
-                                  v
-                         Adaptive concurrency
-                              controller
-                                  |
-                                  v
-                           Reduce admission
+             Outstanding work
+                    |
+       +------------+------------+
+       |                         |
+       v                         v
+Productive work             Excess work
+       |                         |
+       v                         v
+   Throughput                 Queueing
+                                 |
+                                 v
+                         Latency inflation
+                                 |
+                                 v
+                        Adaptive concurrency
+                             controller
+                                 |
+                                 v
+                          Reduce admission
 ```
 
 The central mathematical relationship is:

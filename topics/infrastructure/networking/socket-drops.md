@@ -17,51 +17,51 @@ Furthermore, TCP and UDP behave very differently when packets are discarded.
 Consider the Linux receive path.
 
 ```text
-                     NETWORK
-                        |
-                        v
-              +-------------------+
-              | NIC               |
-              |                   |
-              | Hardware RX ring  |
-              +---------+---------+
-                        |
-                        |  DROP A
-                        |  No available RX buffer
-                        v
-              +-------------------+
-              | Linux Driver      |
-              | NAPI              |
-              +---------+---------+
-                        |
-                        |  DROP B
-                        |  Processing backlog full
-                        v
-              +-------------------+
-              | Network Stack     |
-              |                   |
-              | IP / TCP / UDP    |
-              +---------+---------+
-                        |
-                        |  DROP C
-                        |  Invalid packet,
-                        |  filtering, etc.
-                        v
-              +-------------------+
-              | Socket Receive    |
-              | Queue             |
-              |                   |
-              | [A] [B] [C]       |
-              +---------+---------+
-                        |
-                        |  DROP D
-                        |  Insufficient socket
-                        |  buffer capacity
-                        v
-                      recv()
-                        |
-                        v
-                  Application
+       NETWORK
+          |
+          v
++-------------------+
+| NIC               |
+|                   |
+| Hardware RX ring  |
++---------+---------+
+          |
+          |  DROP A
+          |  No available RX buffer
+          v
++-------------------+
+| Linux Driver      |
+| NAPI              |
++---------+---------+
+          |
+          |  DROP B
+          |  Processing backlog full
+          v
++-------------------+
+| Network Stack     |
+|                   |
+| IP / TCP / UDP    |
++---------+---------+
+          |
+          |  DROP C
+          |  Invalid packet,
+          |  filtering, etc.
+          v
++-------------------+
+| Socket Receive    |
+| Queue             |
+|                   |
+| [A] [B] [C]       |
++---------+---------+
+          |
+          |  DROP D
+          |  Insufficient socket
+          |  buffer capacity
+          v
+        recv()
+          |
+          v
+    Application
 ```
 
 Conceptual pipeline. DROP D actually occurs when the kernel attempts to admit data into socket receive state, before `recv()` reads it.
@@ -85,23 +85,23 @@ Consider an application receiving UDP datagrams.
 The network delivers 100,000 datagrams per second, but the application can process only 60,000 per second.
 
 ```text
-                 Network
-              100,000 pkt/s
-                    |
-                    v
-          +---------------------+
-          | Socket RX Buffer    |
-          |                     |
-          |   [1] [2] [3] [4]   |
-          |   [5] [6] [7] [8]   |
-          |                     |
-          |        FULL         |
-          +----------+----------+
-                     |
-                     | recvfrom()
-                     v
-                 Application
-                60,000 pkt/s
+       Network
+    100,000 pkt/s
+           |
+           v
++---------------------+
+| Socket RX Buffer    |
+|                     |
+|   [1] [2] [3] [4]   |
+|   [5] [6] [7] [8]   |
+|                     |
+|        FULL         |
++----------+----------+
+           |
+           | recvfrom()
+           v
+       Application
+      60,000 pkt/s
 ```
 
 There is a persistent difference of 40,000 datagrams per second.
@@ -179,20 +179,20 @@ TCP retransmission can recover the dropped data.
 TCP advertises a receive window (`rwnd`) to constrain how much data a peer may send.
 
 ```text
-                TCP RECEIVER
+          TCP RECEIVER
 
-      +-----------------------------+
-      | TCP receive buffer          |
-      |                             |
-      | [ Used: 48 KB ][ Free: 16K] |
-      +-----------------------------+
-                     |
-                     v
-             Advertise window
-                  ~16 KB
-                     |
-                     v
-                 TCP SENDER
++-----------------------------+
+| TCP receive buffer          |
+|                             |
+| [ Used: 48 KB ][ Free: 16K] |
++-----------------------------+
+               |
+               v
+       Advertise window
+            ~16 KB
+               |
+               v
+           TCP SENDER
 ```
 
 As the receive capacity decreases, the advertised window can shrink toward zero.
@@ -310,14 +310,14 @@ Linux distinguishes the established-connection accept queue from the queue for i
 This leads to two very different diagnoses:
 
 ```text
-     Slow recv()                      Slow accept()
-         |                                 |
-         v                                 v
-  Connected socket RX               Listening socket
-  data accumulates                  connections accumulate
-         |                                 |
-         v                                 v
-  Receive-side pressure             Accept queue overflow
+   Slow recv()                      Slow accept()
+       |                                 |
+       v                                 v
+Connected socket RX               Listening socket
+data accumulates                  connections accumulate
+       |                                 |
+       v                                 v
+Receive-side pressure             Accept queue overflow
 ```
 
 A server might accept connections quickly but read data slowly, or read established connections efficiently but accept new connections too slowly. These are separate bottlenecks.
@@ -381,29 +381,29 @@ This can be particularly useful for high-throughput UDP applications that need t
 A useful investigation starts at the NIC and moves up toward the application.
 
 ```text
-                  PACKET LOSS OBSERVED
-                          |
-                          v
-                 NIC drop counters?
-                    /           \
-                  Yes            No
-                   |              |
-                   v              v
-             NIC / Driver     Kernel RX path
-                                  |
-                                  v
-                          Protocol drops?
-                             /       \
-                           Yes        No
-                            |          |
-                            v          v
-                       TCP / UDP     Other causes
-                            |
-                            v
-                      Socket metrics
-                            |
-                            v
-                     Application rate
+     PACKET LOSS OBSERVED
+             |
+             v
+    NIC drop counters?
+       /           \
+     Yes            No
+      |              |
+      v              v
+NIC / Driver     Kernel RX path
+                     |
+                     v
+             Protocol drops?
+                /       \
+              Yes        No
+               |          |
+               v          v
+          TCP / UDP     Other causes
+               |
+               v
+         Socket metrics
+               |
+               v
+        Application rate
 ```
 
 ### Step 1 — Check hardware drops
@@ -489,22 +489,22 @@ Increasing every buffer is generally a poor default.
 Consider:
 
 ```text
-             SMALL BUFFER
+          SMALL BUFFER
 
-   Incoming traffic ---> [Queue] ---> Consumer
-                            |
-                            X Drops during burst
+Incoming traffic ---> [Queue] ---> Consumer
+                         |
+                         X Drops during burst
 
 
-             LARGE BUFFER
+          LARGE BUFFER
 
-   Incoming traffic ---> [........Queue........]
-                                    |
-                                    v
-                            Longer queue delay
-                                    |
-                                    v
-                                 Consumer
+Incoming traffic ---> [........Queue........]
+                                 |
+                                 v
+                         Longer queue delay
+                                 |
+                                 v
+                              Consumer
 ```
 
 A larger buffer can absorb a temporary burst, but it also permits more work to accumulate.
@@ -549,44 +549,44 @@ Socket drops can be an unintended form of load shedding. Unlike deliberate appli
 ## 10. Final mental model
 
 ```text
-                   INCOMING TRAFFIC
-                          |
-                          v
-                   +-------------+
-                   | NIC RX Ring |
-                   +------+------+
-                          |
-                          v
-                   +-------------+
-                   | NAPI / IP   |
-                   +------+------+
-                          |
-                          v
-                +-------------------+
-                | TCP or UDP Socket |
-                | Receive Buffer    |
-                +---------+---------+
-                          |
-                    Full buffer?
-                     /       \
-                   No         Yes
-                    |          |
-                    v          v
-                 Accept     TCP: Flow control /
-                 data       possible packet drop
-                    |          |
-                    |          +--> Retransmission
-                    |               may recover data
-                    |
-                    |        UDP: Datagram drop
-                    |               |
-                    |               +--> No built-in
-                    |                    retransmission
-                    v
-                 recv()
-                    |
-                    v
-                Application
+   INCOMING TRAFFIC
+          |
+          v
+   +-------------+
+   | NIC RX Ring |
+   +------+------+
+          |
+          v
+   +-------------+
+   | NAPI / IP   |
+   +------+------+
+          |
+          v
++-------------------+
+| TCP or UDP Socket |
+| Receive Buffer    |
++---------+---------+
+          |
+    Full buffer?
+     /       \
+   No         Yes
+    |          |
+    v          v
+ Accept     TCP: Flow control /
+ data       possible packet drop
+    |          |
+    |          +--> Retransmission
+    |               may recover data
+    |
+    |        UDP: Datagram drop
+    |               |
+    |               +--> No built-in
+    |                    retransmission
+    v
+ recv()
+    |
+    v
+Application
 ```
 
 The most important lesson: Socket drops are not necessarily evidence that the network is unreliable. They can indicate that the Linux host or application cannot process incoming traffic quickly enough.

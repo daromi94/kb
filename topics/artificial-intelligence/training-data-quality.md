@@ -11,29 +11,29 @@ During training, a model learns relationships between inputs and desired outputs
 Consider an image classification model trained to recognize animals.
 
 ```text
-           Training Dataset
-          +-----------------+
-          | 1,000 dogs      |
-          | 1,000 cats      |
-          | 1,000 birds     |
-          +--------+--------+
-                   |
-                   v
-             Model Training
-                   |
-                   v
-          +-----------------+
-          |  Trained Model  |
-          +--------+--------+
-                   |
-          +--------+--------+
-          |                 |
-          v                 v
-      Dog image         Rose image
-          |                 |
-          v                 v
-        "Dog"            "Bird"
-       Correct          Incorrect
+     Training Dataset
+    +-----------------+
+    | 1,000 dogs      |
+    | 1,000 cats      |
+    | 1,000 birds     |
+    +--------+--------+
+             |
+             v
+       Model Training
+             |
+             v
+    +-----------------+
+    |  Trained Model  |
+    +--------+--------+
+             |
+    +--------+--------+
+    |                 |
+    v                 v
+Dog image         Rose image
+    |                 |
+    v                 v
+  "Dog"            "Bird"
+ Correct          Incorrect
 ```
 
 The classifier has learned to distinguish dogs, cats, and birds. However, it has never learned a separate category for plants.
@@ -121,39 +121,39 @@ It is more sophisticated than simply removing obviously bad examples.
 A typical data preparation pipeline looks like this:
 
 ```text
-                 Raw Data
-                    |
-                    v
-             Data Collection
-                    |
-                    v
-            Quality Filtering
-                    |
-                    v
-              Deduplication
-                    |
-                    v
-          Coverage and Diversity
-                    |
-                    v
-           Task-Specific Selection
-                    |
-                    v
-                Validation
-                    |
-                    v
-             Curated Dataset
-                    |
-                    v
-              Model Training
-                    |
-                    v
-               Evaluation
-                    |
-                    +----> Identify failures
-                                   |
-                                   v
-                            Improve dataset
+       Raw Data
+          |
+          v
+   Data Collection
+          |
+          v
+  Quality Filtering
+          |
+          v
+    Deduplication
+          |
+          v
+Coverage and Diversity
+          |
+          v
+ Task-Specific Selection
+          |
+          v
+      Validation
+          |
+          v
+   Curated Dataset
+          |
+          v
+    Model Training
+          |
+          v
+     Evaluation
+          |
+          +----> Identify failures
+                         |
+                         v
+                  Improve dataset
 ```
 
 Each stage serves a different purpose.

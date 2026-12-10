@@ -20,30 +20,30 @@ The explanation focuses on TCP sockets, because UDP has different queueing seman
 Consider two processes communicating over TCP.
 
 ```text
-              MACHINE A                         MACHINE B
+       MACHINE A                         MACHINE B
 
-            Application                       Application
-                 |                                 ^
-                 | send()                          | recv()
-                 v                                 |
-       +-------------------+             +-------------------+
-       | TCP Send Buffer   |             | TCP Receive Buffer|
-       |                   |             |                   |
-       | Outgoing data     |             | Incoming data     |
-       +---------+---------+             +---------+---------+
-                 |                                 ^
-                 v                                 |
-       +-------------------+             +-------------------+
-       | TCP / IP Stack    |             | TCP / IP Stack    |
-       +---------+---------+             +---------+---------+
-                 |                                 ^
-                 v                                 |
-       +-------------------+             +-------------------+
-       | NIC TX Ring       |             | NIC RX Ring       |
-       +---------+---------+             +---------+---------+
-                 |                                 ^
-                 v                                 |
-                NIC --------- Network ----------- NIC
+     Application                       Application
+          |                                 ^
+          | send()                          | recv()
+          v                                 |
++-------------------+             +-------------------+
+| TCP Send Buffer   |             | TCP Receive Buffer|
+|                   |             |                   |
+| Outgoing data     |             | Incoming data     |
++---------+---------+             +---------+---------+
+          |                                 ^
+          v                                 |
++-------------------+             +-------------------+
+| TCP / IP Stack    |             | TCP / IP Stack    |
++---------+---------+             +---------+---------+
+          |                                 ^
+          v                                 |
++-------------------+             +-------------------+
+| NIC TX Ring       |             | NIC RX Ring       |
++---------+---------+             +---------+---------+
+          |                                 ^
+          v                                 |
+         NIC --------- Network ----------- NIC
 ```
 
 Notice that there are multiple buffering layers:
@@ -66,32 +66,32 @@ The receive side buffers incoming data that the application has not yet consumed
 Suppose a server receives 12 KB over a TCP connection while its application is temporarily busy.
 
 ```text
-                  NETWORK
-                     |
-                     | 12 KB received
-                     v
-              +-------------+
-              |     NIC     |
-              +------+------+
-                     |
-                     v
-              +-------------+
-              | TCP Stack   |
-              +------+------+
-                     |
-                     v
-        +--------------------------+
-        | TCP Receive Buffer       |
-        |                          |
-        | [4 KB][4 KB][4 KB]       |
-        |                          |
-        | 12 KB awaiting recv()    |
-        +------------+-------------+
-                     |
-                     | Application not reading
-                     X
-                     |
-                 Application
+          NETWORK
+             |
+             | 12 KB received
+             v
+      +-------------+
+      |     NIC     |
+      +------+------+
+             |
+             v
+      +-------------+
+      | TCP Stack   |
+      +------+------+
+             |
+             v
++--------------------------+
+| TCP Receive Buffer       |
+|                          |
+| [4 KB][4 KB][4 KB]       |
+|                          |
+| 12 KB awaiting recv()    |
++------------+-------------+
+             |
+             | Application not reading
+             X
+             |
+         Application
 ```
 
 The data can remain in the kernel even though the application is not currently executing `recv()`.
@@ -194,24 +194,24 @@ TCP cannot normally deliver segment C's bytes to the application before segment 
 Linux maintains internal state for this situation.
 
 ```text
-               TCP RECEIVE PROCESSING
-                         |
-                         v
-                 Incoming segment
-                         |
-                         v
-               Is it in sequence?
-                   /         \
-                 Yes          No
-                  |            |
-                  v            v
-         +---------------+  +------------------+
-         | Receive Queue |  | Out-of-Order     |
-         |               |  | Queue            |
-         | Readable data |  |                  |
-         +---------------+  | Missing earlier  |
-                            | bytes            |
-                            +------------------+
+      TCP RECEIVE PROCESSING
+                |
+                v
+        Incoming segment
+                |
+                v
+      Is it in sequence?
+          /         \
+        Yes          No
+         |            |
+         v            v
++---------------+  +------------------+
+| Receive Queue |  | Out-of-Order     |
+|               |  | Queue            |
+| Readable data |  |                  |
++---------------+  | Missing earlier  |
+                   | bytes            |
+                   +------------------+
 ```
 
 After B arrives, the contiguous byte sequence can be made available to the application.
@@ -231,21 +231,21 @@ This is where socket buffering becomes particularly interesting.
 Suppose the receiving application processes incoming data slowly.
 
 ```text
-        Sender                       Receiver
+      Sender                       Receiver
 
-     send() continuously
-           |                            |
-           v                            v
-       +-------+                +----------------+
-       | TCP   |  ----------->  | Receive Buffer |
-       +-------+                |                |
-                                | ############## |
-                                | ############## |
-                                |      FULL      |
-                                +-------+--------+
-                                        |
-                                        v
-                                  Slow application
+send() continuously
+         |                            |
+         v                            v
+     +-------+                +----------------+
+     | TCP   |  ----------->  | Receive Buffer |
+     +-------+                |                |
+                              | ############## |
+                              | ############## |
+                              |      FULL      |
+                              +-------+--------+
+                                      |
+                                      v
+                                Slow application
 ```
 
 Eventually, the receiver cannot continue accepting data at the previous rate.
@@ -259,17 +259,17 @@ The receiver advertises how much additional data it is currently prepared to acc
 For example, consider a simplified 64 KB receive capacity.
 
 ```text
-              RECEIVER CAPACITY: 64 KB
+           RECEIVER CAPACITY: 64 KB
 
-   +------------------------------------------+
-   |        48 KB       |       16 KB         |
-   |    Buffered data   |   Available space   |
-   +------------------------------------------+
++------------------------------------------+
+|        48 KB       |       16 KB         |
+|    Buffered data   |   Available space   |
++------------------------------------------+
 
-                        |
-                        v
+                     |
+                     v
 
-             Advertised window: ~16 KB
+          Advertised window: ~16 KB
 ```
 
 The sender uses the advertised window to restrict how much unacknowledged data may occupy the receiver's available sequence space.
@@ -281,23 +281,23 @@ As the receive buffer fills, the advertised window can shrink.
 When the receiver has no additional room, it can advertise a zero window.
 
 ```text
-       RECEIVER                      SENDER
+    RECEIVER                      SENDER
 
-   Receive buffer full
-            |
-            v
-   Advertise window = 0  ----------> Stop sending
-                                     new data
-            |
-      Application recv()
-            |
-            v
-      Space becomes
-      available
-            |
-            v
-   Advertise larger window --------> Resume sending
-                                     permitted data
+Receive buffer full
+         |
+         v
+Advertise window = 0  ----------> Stop sending
+                                  new data
+         |
+   Application recv()
+         |
+         v
+   Space becomes
+   available
+         |
+         v
+Advertise larger window --------> Resume sending
+                                  permitted data
 ```
 
 The sender can still retransmit data when needed and periodically probe a zero window.
@@ -357,20 +357,20 @@ Because TCP must retain enough information to retransmit unacknowledged data if 
 Consider a simplified example involving 100 KB of data.
 
 ```text
-               TCP OUTGOING DATA: 100 KB
+             TCP OUTGOING DATA: 100 KB
 
-  +----------------+----------------+----------------+
-  |     40 KB      |     30 KB      |     30 KB      |
-  |                |                |                |
-  | Acknowledged   | Transmitted    | Not yet        |
-  |                | Unacknowledged | transmitted    |
-  +----------------+----------------+----------------+
-          |                |                |
-          v                v                v
-     Can release       Retain for        Waiting for
-     TCP send state    retransmission    permission/
-                                         opportunity
-                                         to transmit
++----------------+----------------+----------------+
+|     40 KB      |     30 KB      |     30 KB      |
+|                |                |                |
+| Acknowledged   | Transmitted    | Not yet        |
+|                | Unacknowledged | transmitted    |
++----------------+----------------+----------------+
+        |                |                |
+        v                v                v
+   Can release       Retain for        Waiting for
+   TCP send state    retransmission    permission/
+                                       opportunity
+                                       to transmit
 ```
 
 The 40 KB already acknowledged can be released from the corresponding send-side tracking.
@@ -391,26 +391,26 @@ Both can contribute to send-side resource usage, although their accounting and l
 Suppose an application generates data at 100 MB/s, but TCP can only make progress at 20 MB/s.
 
 ```text
-     APPLICATION             TCP SEND SIDE           NETWORK
+  APPLICATION             TCP SEND SIDE           NETWORK
 
-       100 MB/s
-          |
-          v
-   +--------------+
-   | send()       |
-   +------+-------+
-          |
-          v
-   +--------------+
-   | Send Buffer  |
-   |              |
-   | ##########   | ---------> 20 MB/s
-   | ##########   |
-   | ##########   |
-   +--------------+
-          |
-          v
-    Eventually full
+    100 MB/s
+       |
+       v
++--------------+
+| send()       |
++------+-------+
+       |
+       v
++--------------+
+| Send Buffer  |
+|              |
+| ##########   | ---------> 20 MB/s
+| ##########   |
+| ##########   |
++--------------+
+       |
+       v
+ Eventually full
 ```
 
 If that imbalance persists, the finite send buffer eventually reaches its capacity.
@@ -436,20 +436,20 @@ send(fd, data, size, MSG_DONTWAIT);
 If no data can currently be accepted, it returns `-1` with `errno` set to `EAGAIN` or `EWOULDBLOCK`.
 
 ```text
-                 send()
-                    |
-                    v
-           Send space available?
-               /         \
-             Yes          No
-              |            |
-              v            v
-         Accept bytes   Blocking socket?
-                            /       \
-                          Yes        No
-                           |          |
-                           v          v
-                         Wait      EAGAIN
+        send()
+           |
+           v
+  Send space available?
+      /         \
+    Yes          No
+     |            |
+     v            v
+Accept bytes   Blocking socket?
+                   /       \
+                 Yes        No
+                  |          |
+                  v          v
+                Wait      EAGAIN
 ```
 
 This is local backpressure: the kernel prevents an application from submitting unlimited bytes into finite socket memory.
@@ -461,21 +461,21 @@ Now the interesting part: TCP's receive and send sides are connected through flo
 Consider a fast producer communicating with a slow consumer.
 
 ```text
-           MACHINE A                         MACHINE B
+     MACHINE A                         MACHINE B
 
-         Fast producer                     Slow consumer
-              |                                 ^
-              | send()                          | recv()
-              v                                 |
-      +-----------------+               +-----------------+
-      | TCP Send Buffer |               | TCP Recv Buffer |
-      |                 |               |                 |
-      | Accumulating    |               | Filling up      |
-      | outgoing data   |               |                 |
-      +--------+--------+               +--------+--------+
-               |                                 ^
-               |                                 |
-               +------------ TCP ----------------+
+   Fast producer                     Slow consumer
+         |                                 ^
+         | send()                          | recv()
+         v                                 |
++-----------------+               +-----------------+
+| TCP Send Buffer |               | TCP Recv Buffer |
+|                 |               |                 |
+| Accumulating    |               | Filling up      |
+| outgoing data   |               |                 |
++--------+--------+               +--------+--------+
+         |                                 ^
+         |                                 |
+         +------------ TCP ----------------+
 ```
 
 The system can exhibit a chain reaction:
@@ -619,21 +619,21 @@ UDP sockets also have send and receive buffering, but their behavior differs fro
 UDP preserves datagram boundaries.
 
 ```text
-                UDP RECEIVE SIDE
+             UDP RECEIVE SIDE
 
-   Network
-      |
-      +------ Datagram A -----+
-      |                       |
-      +------ Datagram B -----+
-      |                       v
-      +------ Datagram C ---> +-------------------+
-                              | UDP Receive Queue |
-                              |                   |
-                              | [A] [B] [C]       |
-                              +---------+---------+
-                                        |
-                                    recvfrom()
+Network
+   |
+   +------ Datagram A -----+
+   |                       |
+   +------ Datagram B -----+
+   |                       v
+   +------ Datagram C ---> +-------------------+
+                           | UDP Receive Queue |
+                           |                   |
+                           | [A] [B] [C]       |
+                           +---------+---------+
+                                     |
+                                 recvfrom()
 ```
 
 Each successful receive ordinarily retrieves one datagram, not an arbitrary slice of an ordered TCP byte stream.
@@ -649,65 +649,65 @@ This makes application-level rate control and backpressure especially important 
 The complete architecture is worth visualizing once more.
 
 ```text
-   SENDING MACHINE
+SENDING MACHINE
 
-   +---------------------------------------+
-   | User Space                            |
-   |                                       |
-   | Application                           |
-   |    |                                  |
-   |    | send()                           |
-   +----|----------------------------------+
-        |
-        v
-   +---------------------------------------+
-   | Kernel Space                          |
-   |                                       |
-   | TCP Send Buffer / Queues              |
-   |    |                                  |
-   |    | TCP chooses data to transmit     |
-   |    v                                  |
-   | Network stack / TX scheduling         |
-   |    |                                  |
-   |    v                                  |
-   | NIC TX Descriptors                    |
-   +----|----------------------------------+
-        |
-        v
-   +---------------------------------------+
-   | NIC Hardware                          |
-   +----|----------------------------------+
-        |
-        v
-      NETWORK
-        |
-        v
-   +---------------------------------------+
-   | NIC Hardware                          |
-   +----|----------------------------------+
-        |
-        v
-   +---------------------------------------+
-   | Kernel Space                          |
-   |                                       |
-   | NIC RX Descriptors                    |
-   |    |                                  |
-   |    v                                  |
-   | NAPI / IP / TCP processing            |
-   |    |                                  |
-   |    v                                  |
-   | TCP Receive Queues                    |
-   +----|----------------------------------+
-        |
-        | recv()
-        v
-   +---------------------------------------+
-   | User Space                            |
-   |                                       |
-   | Application                           |
-   +---------------------------------------+
++---------------------------------------+
+| User Space                            |
+|                                       |
+| Application                           |
+|    |                                  |
+|    | send()                           |
++----|----------------------------------+
+     |
+     v
++---------------------------------------+
+| Kernel Space                          |
+|                                       |
+| TCP Send Buffer / Queues              |
+|    |                                  |
+|    | TCP chooses data to transmit     |
+|    v                                  |
+| Network stack / TX scheduling         |
+|    |                                  |
+|    v                                  |
+| NIC TX Descriptors                    |
++----|----------------------------------+
+     |
+     v
++---------------------------------------+
+| NIC Hardware                          |
++----|----------------------------------+
+     |
+     v
+   NETWORK
+     |
+     v
++---------------------------------------+
+| NIC Hardware                          |
++----|----------------------------------+
+     |
+     v
++---------------------------------------+
+| Kernel Space                          |
+|                                       |
+| NIC RX Descriptors                    |
+|    |                                  |
+|    v                                  |
+| NAPI / IP / TCP processing            |
+|    |                                  |
+|    v                                  |
+| TCP Receive Queues                    |
++----|----------------------------------+
+     |
+     | recv()
+     v
++---------------------------------------+
+| User Space                            |
+|                                       |
+| Application                           |
++---------------------------------------+
 
-   RECEIVING MACHINE
+RECEIVING MACHINE
 ```
 
 This also explains why a packet may be delayed in several places independently:

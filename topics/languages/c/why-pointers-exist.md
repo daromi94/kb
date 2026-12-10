@@ -402,15 +402,15 @@ int y = calculate(3, 4, multiply);  // 12
 **The function pointer allows the operation to be selected at runtime.**
 
 ```text
-          calculate()
-               |
-               v
-           operation
-               |
-     +---------+---------+
-     |                   |
-     v                   v
-   add()            multiply()
+       calculate()
+            |
+            v
+        operation
+            |
+  +---------+---------+
+  |                   |
+  v                   v
+add()            multiply()
 ```
 
 This supports callbacks, dispatch tables, event handlers, and pluggable algorithms.

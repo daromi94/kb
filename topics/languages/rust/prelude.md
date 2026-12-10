@@ -128,21 +128,21 @@ fn main() {
 The prelude makes `Iterator` and `IntoIterator` available for method lookup, while the concrete types and trait implementations determine which operations are supported.
 
 ```text
-        Vec<i32>
-            |
-            v
-   IntoIterator Trait
-            |
-            v
-       into_iter()
-            |
-            v
-        Iterator
-            |
-      +-----+-----+
-      |           |
-      v           v
-    map()     collect()
+     Vec<i32>
+         |
+         v
+IntoIterator Trait
+         |
+         v
+    into_iter()
+         |
+         v
+     Iterator
+         |
+   +-----+-----+
+   |           |
+   v           v
+ map()     collect()
 ```
 
 **An important distinction:** **importing a trait does not make a type implement it.**

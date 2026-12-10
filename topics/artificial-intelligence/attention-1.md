@@ -54,21 +54,21 @@ An encoder processed the input sequence and compressed information into a fixed-
 ORIGINAL SEQ2SEQ
 
 Input: "I am very tired"
-    |
-    v
+     |
+     v
 +---------+
 | Encoder |
 +---------+
-    |
-    v
+     |
+     v
 Context Vector
-    |
-    v
+     |
+     v
 +---------+
 | Decoder |
 +---------+
-    |
-    v
+     |
+     v
 Output: "Estoy muy cansado"
 ```
 
@@ -168,17 +168,17 @@ Where `W_Q`, `W_K`, and `W_V` are trainable weight matrices.
 These matrices are learned through training. The programmer does not manually specify which linguistic concepts the keys or queries should encode.
 
 ```text
-         Token Vector
-              x
-              |
-    +---------+---------+
-    |         |         |
-    v         v         v
-   W_Q       W_K       W_V
-    |         |         |
-    v         v         v
-  Query      Key      Value
-    Q         K         V
+       Token Vector
+            x
+            |
+  +---------+---------+
+  |         |         |
+  v         v         v
+ W_Q       W_K       W_V
+  |         |         |
+  v         v         v
+Query      Key      Value
+  Q         K         V
 ```
 
 A token therefore has different learned representations for requesting information, matching requests, and contributing information.
@@ -320,18 +320,18 @@ Self-attention is attention in which the queries, keys, and values are derived f
 Consider:
 
 ```text
-        "The"   "cat"   "sleeps"
-          |       |        |
-          v       v        v
-         [x1]    [x2]     [x3]
-          |       |        |
-          +-------+--------+
-                  |
-                  v
-            Self-Attention
-                  |
-                  v
-         [z1]    [z2]    [z3]
+"The"   "cat"   "sleeps"
+  |       |        |
+  v       v        v
+ [x1]    [x2]     [x3]
+  |       |        |
+  +-------+--------+
+          |
+          v
+    Self-Attention
+          |
+          v
+ [z1]    [z2]    [z3]
 ```
 
 Each output representation is computed using a query for that position and the permitted keys and values from the sequence.
@@ -398,25 +398,25 @@ Queries come from one sequence, while keys and values come from another sequence
 For an encoder-decoder model:
 
 ```text
-        DECODER              ENCODER
-           |                    |
-           v                    v
-        Queries              Encoded
-          (Q)             Representations
-           |                    |
-           |               +----+----+
-           |               |         |
-           |               v         v
-           |              Keys     Values
-           |               K         V
-           |               |         |
-           +---------------+---------+
-                           |
-                           v
-                     Cross-Attention
-                           |
-                           v
-                     Decoder Output
+DECODER              ENCODER
+   |                    |
+   v                    v
+Queries              Encoded
+  (Q)             Representations
+   |                    |
+   |               +----+----+
+   |               |         |
+   |               v         v
+   |              Keys     Values
+   |               K         V
+   |               |         |
+   +---------------+---------+
+                   |
+                   v
+             Cross-Attention
+                   |
+                   v
+             Decoder Output
 ```
 
 This allows the decoder to retrieve relevant information from the encoded input.
@@ -432,29 +432,29 @@ However, a sequence can contain several relationships simultaneously: grammatica
 Multi-head attention allows several learned attention operations to run in parallel, each with its own projection matrices.
 
 ```text
-               Input Representations
-                         |
-            +------------+------------+
-            |            |            |
-            v            v            v
-         Head 1       Head 2       Head 3
-            |            |            |
-            v            v            v
-        Attention    Attention    Attention
-            |            |            |
-            v            v            v
-           Z1           Z2           Z3
-            |            |            |
-            +------------+------------+
-                         |
-                         v
-                    Concatenate
-                         |
-                         v
-                 Output Projection
-                         |
-                         v
-                   Final Output
+       Input Representations
+                 |
+    +------------+------------+
+    |            |            |
+    v            v            v
+ Head 1       Head 2       Head 3
+    |            |            |
+    v            v            v
+Attention    Attention    Attention
+    |            |            |
+    v            v            v
+   Z1           Z2           Z3
+    |            |            |
+    +------------+------------+
+                 |
+                 v
+            Concatenate
+                 |
+                 v
+         Output Projection
+                 |
+                 v
+           Final Output
 ```
 
 Each head independently projects the input into query, key, and value representations and calculates attention.
@@ -576,28 +576,28 @@ In autoregressive inference, previously processed tokens do not need to have the
 A KV cache stores those representations for reuse.
 
 ```text
-            GENERATION STEP t
+   GENERATION STEP t
 
-         New Token Representation
-                    |
-                    v
-              New Q, K, V
-                    |
-                    +------------+
-                    |            |
-                    v            v
-                Query       Append K, V
-                    |            |
-                    |            v
-                    |        KV Cache
-                    |            |
-                    +------------+
-                           |
-                           v
-                        Attention
-                           |
-                           v
-                       Next Token
+New Token Representation
+           |
+           v
+     New Q, K, V
+           |
+           +------------+
+           |            |
+           v            v
+       Query       Append K, V
+           |            |
+           |            v
+           |        KV Cache
+           |            |
+           +------------+
+                  |
+                  v
+               Attention
+                  |
+                  v
+              Next Token
 ```
 
 KV caching improves generation efficiency but introduces memory overhead that grows with the number of stored positions.

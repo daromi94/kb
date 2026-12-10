@@ -30,21 +30,21 @@ Seq2Seq addresses this by learning a transformation from an entire input sequenc
 ```text
 INPUT SEQUENCE
 "I am tired"
-    |
-    v
+        |
+        v
 +---------------+
 |    Encoder    |
 +---------------+
-    |
-    v
+        |
+        v
 Encoded Information
-    |
-    v
+        |
+        v
 +---------------+
 |    Decoder    |
 +---------------+
-    |
-    v
+        |
+        v
 OUTPUT SEQUENCE
 "Estoy cansado"
 ```
@@ -72,19 +72,19 @@ The encoder processes the tokens sequentially, updating its hidden state at ever
 ```text
 ENCODER
 
-        "I"    "am"   "tired"
-        |      |      |
-        v      v      v
+         "I"    "am" "tired"
+          |      |      |
+          v      v      v
         +----+ +----+ +----+
 h0 ---->| E1 |>| E2 |>| E3 |
         +----+ +----+ +----+
-        |      |       |
-        v      v       v
-        h1     h2      h3
-                       |
-                       v
-                       Final state
-                       h3
+          |      |      |
+          v      v      v
+          h1     h2     h3
+                        |
+                        v
+                        Final state
+                        h3
 ```
 
 Mathematically:
@@ -112,30 +112,30 @@ Once the encoder finishes, the decoder begins producing output tokens.
 The decoder is initialized using information from the encoder.
 
 ```text
-                 ENCODER
-            +---------------+
-            | I  am  tired  |
-            +-------+-------+
-                    |
-                    v
-              Context Vector
-                    |
-                    v
-                 DECODER
+              ENCODER
+         +---------------+
+         | I  am  tired  |
+         +-------+-------+
+                 |
+                 v
+           Context Vector
+                 |
+                 v
+              DECODER
 
-               +--------+
-     <SOS> --->|   D1   |----> "Estoy"
-               +--------+
-                    |
-                    v
-               +--------+
-    "Estoy" -->|   D2   |----> "cansado"
-               +--------+
-                    |
-                    v
-               +--------+
-   "cansado" ->|   D3   |----> <EOS>
-               +--------+
+            +--------+
+  <SOS> --->|   D1   |----> "Estoy"
+            +--------+
+                 |
+                 v
+            +--------+
+ "Estoy" -->|   D2   |----> "cansado"
+            +--------+
+                 |
+                 v
+            +--------+
+"cansado" ->|   D3   |----> <EOS>
+            +--------+
 ```
 
 Two special tokens appear in the diagram:

@@ -15,33 +15,33 @@ Understanding NICs requires understanding the boundary between hardware, kernel 
 Consider two Linux servers exchanging data over TCP.
 
 ```text
-             SERVER A                         SERVER B
+           SERVER A                         SERVER B
 
-  +---------------------------+    +---------------------------+
-  | USER SPACE                |    | USER SPACE                |
-  |                           |    |                           |
-  |       Application         |    |       Application         |
-  |           |               |    |           ^               |
-  |         send()            |    |         recv()            |
-  +-----------|---------------+    +-----------|---------------+
-              |                                |
-  +-----------|---------------+    +-----------|---------------+
-  | KERNEL SPACE              |    | KERNEL SPACE              |
-  |           v               |    |           |               |
-  |       TCP / IP            |    |       TCP / IP            |
-  |           |               |    |           ^               |
-  |           v               |    |           |               |
-  |       NIC Driver          |    |       NIC Driver          |
-  +-----------|---------------+    +-----------|---------------+
-              |                                |
-  +-----------|---------------+    +-----------|---------------+
-  | HARDWARE  v               |    |           |  HARDWARE     |
-  |    +-------------+        |    |    +-------------+        |
-  |    |     NIC     |        |    |    |     NIC     |        |
-  |    +------+------+        |    |    +------+------+        |
-  +-----------|---------------+    +-----------|---------------+
-              |                                |
-              +----------- Ethernet -----------+
++---------------------------+    +---------------------------+
+| USER SPACE                |    | USER SPACE                |
+|                           |    |                           |
+|       Application         |    |       Application         |
+|           |               |    |           ^               |
+|         send()            |    |         recv()            |
++-----------|---------------+    +-----------|---------------+
+            |                                |
++-----------|---------------+    +-----------|---------------+
+| KERNEL SPACE              |    | KERNEL SPACE              |
+|           v               |    |           |               |
+|       TCP / IP            |    |       TCP / IP            |
+|           |               |    |           ^               |
+|           v               |    |           |               |
+|       NIC Driver          |    |       NIC Driver          |
++-----------|---------------+    +-----------|---------------+
+            |                                |
++-----------|---------------+    +-----------|---------------+
+| HARDWARE  v               |    |           |  HARDWARE     |
+|    +-------------+        |    |    +-------------+        |
+|    |     NIC     |        |    |    |     NIC     |        |
+|    +------+------+        |    |    +------+------+        |
++-----------|---------------+    +-----------|---------------+
+            |                                |
+            +----------- Ethernet -----------+
 ```
 
 There are three distinct components:
@@ -353,38 +353,38 @@ The basic idea is:
 A simplified NAPI execution path:
 
 ```text
-                  NIC
-                   |
-                   | Packet arrives
-                   v
-             DMA completion
-                   |
-                   v
-              Interrupt
-                   |
-                   v
-         +--------------------+
-         | Interrupt handler  |
-         |                    |
-         | Schedule NAPI      |
-         +---------+----------+
-                   |
-                   v
-         +--------------------+
-         | NAPI poll          |
-         |                    |
-         | Process RX packets |
-         | Reclaim TX work    |
-         +---------+----------+
-                   |
-                   v
-             More work?
-              /       \
-            Yes        No
-             |          |
-             v          v
-        Continue     Complete NAPI
-        polling      Re-enable IRQs
+          NIC
+           |
+           | Packet arrives
+           v
+     DMA completion
+           |
+           v
+      Interrupt
+           |
+           v
+ +--------------------+
+ | Interrupt handler  |
+ |                    |
+ | Schedule NAPI      |
+ +---------+----------+
+           |
+           v
+ +--------------------+
+ | NAPI poll          |
+ |                    |
+ | Process RX packets |
+ | Reclaim TX work    |
+ +---------+----------+
+           |
+           v
+     More work?
+      /       \
+    Yes        No
+     |          |
+     v          v
+Continue     Complete NAPI
+polling      Re-enable IRQs
 ```
 
 In typical configurations, NAPI polling runs in softirq context. Linux also supports threaded NAPI and busy-polling modes.
@@ -556,31 +556,31 @@ For this reason, modern NICs support multiple hardware queues.
 RSS allows a NIC to distribute incoming network flows across multiple RX queues.
 
 ```text
-                    NETWORK
-                       |
-                       v
-                +--------------+
-                |     NIC      |
-                |              |
-                | RSS hashing  |
-                +------+-------+
-                       |
-          +------------+------------+
-          |            |            |
-          v            v            v
-       +------+     +------+     +------+
-       | RX 0 |     | RX 1 |     | RX 2 |
-       +--+---+     +--+---+     +--+---+
-          |            |            |
-          v            v            v
-       +------+     +------+     +------+
-       |CPU 0 |     |CPU 1 |     |CPU 2 |
-       +------+     +------+     +------+
-          |            |            |
-          +------------+------------+
-                       |
-                       v
-              Linux Network Stack
+             NETWORK
+                |
+                v
+         +--------------+
+         |     NIC      |
+         |              |
+         | RSS hashing  |
+         +------+-------+
+                |
+   +------------+------------+
+   |            |            |
+   v            v            v
++------+     +------+     +------+
+| RX 0 |     | RX 1 |     | RX 2 |
++--+---+     +--+---+     +--+---+
+   |            |            |
+   v            v            v
++------+     +------+     +------+
+|CPU 0 |     |CPU 1 |     |CPU 2 |
++------+     +------+     +------+
+   |            |            |
+   +------------+------------+
+                |
+                v
+       Linux Network Stack
 ```
 
 A common implementation hashes fields such as:
@@ -632,26 +632,26 @@ Without TSO, TCP segmentation is primarily done in software before transmission.
 With TSO, Linux can submit a larger TCP data unit for the NIC to segment.
 
 ```text
-                  LINUX
-                    |
-                    | Large TCP data unit
-                    v
-                +-------+
-                |  NIC  |
-                |  TSO  |
-                +---+---+
-                    |
-           +--------+--------+
-           |        |        |
-           v        v        v
-        +------+ +------+ +------+
-        |Frame1| |Frame2| |Frame3|
-        +------+ +------+ +------+
-           |        |        |
-           +--------+--------+
-                    |
-                    v
-                 NETWORK
+          LINUX
+            |
+            | Large TCP data unit
+            v
+        +-------+
+        |  NIC  |
+        |  TSO  |
+        +---+---+
+            |
+   +--------+--------+
+   |        |        |
+   v        v        v
++------+ +------+ +------+
+|Frame1| |Frame2| |Frame3|
++------+ +------+ +------+
+   |        |        |
+   +--------+--------+
+            |
+            v
+         NETWORK
 ```
 
 This reduces the CPU work needed to prepare many individual packets.
@@ -663,21 +663,21 @@ GRO works in the receive direction and is primarily a Linux software optimizatio
 Compatible received packets can be aggregated into a larger unit for processing higher in the networking stack.
 
 ```text
-        Incoming frames
-          |    |    |
-          v    v    v
-         [A]  [B]  [C]
-          |    |    |
-          +----+----+
-               |
-               v
-           Linux GRO
-               |
-               v
-         [ A + B + C ]
-               |
-               v
-        TCP processing
+Incoming frames
+  |    |    |
+  v    v    v
+ [A]  [B]  [C]
+  |    |    |
+  +----+----+
+       |
+       v
+   Linux GRO
+       |
+       v
+ [ A + B + C ]
+       |
+       v
+TCP processing
 ```
 
 The aggregation reduces some per-packet processing overhead.
@@ -807,54 +807,54 @@ A hardware queue count is different from ring depth:
 The complete networking path can now be understood as two separate flows.
 
 ```text
-                  TRANSMISSION (TX)
+           TRANSMISSION (TX)
 
-       Application
-            |
-          send()
-            |
-            v
-       TCP / IP stack
-            |
-            v
-       NIC Driver
-            |
-            v
-       TX Descriptors
-            |
-            v
-       NIC DMA reads RAM
-            |
-            v
-       Ethernet Network
+Application
+     |
+   send()
+     |
+     v
+TCP / IP stack
+     |
+     v
+NIC Driver
+     |
+     v
+TX Descriptors
+     |
+     v
+NIC DMA reads RAM
+     |
+     v
+Ethernet Network
 
 
-                  RECEPTION (RX)
+           RECEPTION (RX)
 
-       Ethernet Network
-            |
-            v
-       NIC
-            |
-            v
-       NIC DMA writes RAM
-            |
-            v
-       RX Descriptors
-            |
-            v
-       NAPI / Driver
-            |
-            v
-       IP / TCP stack
-            |
-            v
-       Socket
-            |
-          recv()
-            |
-            v
-       Application
+Ethernet Network
+     |
+     v
+NIC
+     |
+     v
+NIC DMA writes RAM
+     |
+     v
+RX Descriptors
+     |
+     v
+NAPI / Driver
+     |
+     v
+IP / TCP stack
+     |
+     v
+Socket
+     |
+   recv()
+     |
+     v
+Application
 ```
 
 ### Essential principles

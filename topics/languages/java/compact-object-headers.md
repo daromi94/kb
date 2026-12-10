@@ -72,24 +72,24 @@ Identifies the JVM's internal class metadata (`Klass`) describing the object.
 Conceptually:
 
 ```text
-  Java Heap                 Metaspace
+Java Heap                 Metaspace
 
-  +--------------------+
-  | Person object      |
-  |                    |
-  | Mark Word          |
-  |                    |
-  | Class Pointer -----+----------+
-  |                    |          |
-  | age = 30           |          v
-  | id = 100           |    +-----------------+
-  +--------------------+    | Klass: Person   |
-                            |-----------------|
-                            | Type metadata   |
-                            | Field layout    |
-                            | Method metadata |
-                            | ...             |
-                            +-----------------+
++--------------------+
+| Person object      |
+|                    |
+| Mark Word          |
+|                    |
+| Class Pointer -----+----------+
+|                    |          |
+| age = 30           |          v
+| id = 100           |    +-----------------+
++--------------------+    | Klass: Person   |
+                          |-----------------|
+                          | Type metadata   |
+                          | Field layout    |
+                          | Method metadata |
+                          | ...             |
+                          +-----------------+
 ```
 
 The class pointer is an internal HotSpot pointer, not a Java `Class<?>` reference. It allows the JVM to determine the object's type and interpret its layout.
@@ -243,21 +243,21 @@ Garbage collectors operate on objects, not merely their application fields.
 Smaller objects can reduce the live heap footprint, which can translate into lower memory pressure and less work during copying and compaction.
 
 ```text
-               Smaller object header
-                         |
-              +----------+----------+
-              |                     |
-              v                     v
-       Smaller live heap     Better cache locality
-              |                     |
-              v                     v
-       Less GC pressure      Fewer cache misses
-              |                     |
-              +----------+----------+
-                         |
-                         v
-                 Potentially lower
-                  CPU utilization
+        Smaller object header
+                  |
+       +----------+----------+
+       |                     |
+       v                     v
+Smaller live heap     Better cache locality
+       |                     |
+       v                     v
+Less GC pressure      Fewer cache misses
+       |                     |
+       +----------+----------+
+                  |
+                  v
+          Potentially lower
+           CPU utilization
 ```
 
 For example, benchmarks cited by the OpenJDK team reported a 22% heap reduction and 8% CPU reduction in one SPECjbb2015 configuration. Those are workload-specific measurements, not universal guarantees.
@@ -271,22 +271,22 @@ Compressed Ordinary Object Pointers (Compressed OOPs) reduce the space required 
 Compact Object Headers reduce the space required for the metadata stored inside each object.
 
 ```text
-         Object A
-  +---------------------+
-  | Compact Header      |
-  |                     |
-  | reference to B -----+-----+
-  +---------------------+     |
-                              |
-           Compressed OOP ----+
-                              |
-                              v
-                          Object B
-                  +---------------------+
-                  | Compact Header      |
-                  |                     |
-                  | Fields              |
-                  +---------------------+
+       Object A
++---------------------+
+| Compact Header      |
+|                     |
+| reference to B -----+-----+
++---------------------+     |
+                            |
+         Compressed OOP ----+
+                            |
+                            v
+                        Object B
+                +---------------------+
+                | Compact Header      |
+                |                     |
+                | Fields              |
+                +---------------------+
 ```
 
 Compact Object Headers use a further-compressed class pointer in their metadata word. That is different from compressing ordinary Java object references.

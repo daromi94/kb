@@ -15,32 +15,32 @@ Modern CPUs exploit this behavior to avoid repeatedly accessing slower memory.
 Consider a CPU with the following simplified memory hierarchy:
 
 ```text
-                  CPU CORE
-                     |
-                     v
-              +-------------+
-              |  Registers  |
-              +-------------+
-                     |
-                     v
-              +-------------+
-              |  L1 Cache   |  Fastest cache
-              +-------------+
-                     |
-                     v
-              +-------------+
-              |  L2 Cache   |
-              +-------------+
-                     |
-                     v
-              +-------------+
-              |  L3 Cache   |
-              +-------------+
-                     |
-                     v
-              +-------------+
-              |    DRAM     |  Much slower
-              +-------------+
+    CPU CORE
+       |
+       v
++-------------+
+|  Registers  |
++-------------+
+       |
+       v
++-------------+
+|  L1 Cache   |  Fastest cache
++-------------+
+       |
+       v
++-------------+
+|  L2 Cache   |
++-------------+
+       |
+       v
++-------------+
+|  L3 Cache   |
++-------------+
+       |
+       v
++-------------+
+|    DRAM     |  Much slower
++-------------+
 ```
 
 The CPU cannot keep all of main memory in its caches because caches are relatively small.
@@ -528,18 +528,18 @@ In multiprocessor systems, another dimension matters: where the data physically 
 Consider:
 
 ```text
-    SOCKET 0                  SOCKET 1
-    +-----------+             +-----------+
-    |  Core 0   |             |  Core 1   |
-    +-----+-----+             +-----+-----+
-          |                         |
-          |     Interconnect        |
-          +-------------+-----------+
-          |             |
-          v             v
-      +-------+     +-------+
-      | RAM 0 |     | RAM 1 |
-      +-------+     +-------+
+SOCKET 0                  SOCKET 1
++-----------+             +-----------+
+|  Core 0   |             |  Core 1   |
++-----+-----+             +-----+-----+
+      |                         |
+      |     Interconnect        |
+      +-------------+-----------+
+      |             |
+      v             v
+  +-------+     +-------+
+  | RAM 0 |     | RAM 1 |
+  +-------+     +-------+
 ```
 
 If Core 0 frequently accesses memory attached to Socket 0, those accesses have good NUMA (Non-Uniform Memory Access) locality.
@@ -582,25 +582,25 @@ The best layout depends on the actual access pattern, not merely whether the dat
 A useful way to understand locality is through data movement.
 
 ```text
-              COMPUTATION
-                   |
-                   v
-          Is data in registers?
-              /         \
-            Yes          No
-             |            |
-           Reuse      Check cache
-                          |
-                          v
-                     Cache hit?
-                      /     \
-                    Yes      No
-                     |        |
-                   Reuse   Fetch data
-                              |
-                              v
-                       Higher latency
-                       More data traffic
+    COMPUTATION
+         |
+         v
+Is data in registers?
+    /         \
+  Yes          No
+   |            |
+ Reuse      Check cache
+                |
+                v
+           Cache hit?
+            /     \
+          Yes      No
+           |        |
+         Reuse   Fetch data
+                    |
+                    v
+             Higher latency
+             More data traffic
 ```
 
 Good locality can reduce the number of expensive data transfers, improve effective cache hit rates, and make better use of limited memory bandwidth.

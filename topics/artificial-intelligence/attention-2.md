@@ -34,18 +34,18 @@ These are illustrative weights, not actual values from a trained model.
 The weights determine how much information each token contributes to the new representation of "sleeps".
 
 ```text
-     "The"          "cat"        "sleeps"
-       |              |             |
-       v              v             v
-      0.10           0.70          0.20
-       |              |             |
-       +--------------+-------------+
-                      |
-                      v
-             Weighted combination
-                      |
-                      v
-       New representation of "sleeps"
+"The"          "cat"        "sleeps"
+  |              |             |
+  v              v             v
+ 0.10           0.70          0.20
+  |              |             |
+  +--------------+-------------+
+                 |
+                 v
+        Weighted combination
+                 |
+                 v
+  New representation of "sleeps"
 ```
 
 Three important observations:
@@ -76,20 +76,20 @@ Consider the same sentence:
 Suppose attention is calculating a new representation for "sleeps".
 
 ```text
-                      "sleeps"
-                         |
-                         v
-                     Query (Q)
-                         |
-                  Compare against
-                         |
-            +------------+------------+
-            |            |            |
-            v            v            v
-         Key(The)     Key(cat)    Key(sleeps)
-            |            |            |
-            v            v            v
-          Score        Score        Score
+             "sleeps"
+                |
+                v
+            Query (Q)
+                |
+         Compare against
+                |
+   +------------+------------+
+   |            |            |
+   v            v            v
+Key(The)     Key(cat)    Key(sleeps)
+   |            |            |
+   v            v            v
+ Score        Score        Score
 ```
 
 ### 2.1 How are scores calculated?
@@ -309,19 +309,19 @@ For simplicity, this example applies softmax directly to the raw dot products. S
 The model now has a numerical mechanism for determining the relative contributions of different tokens.
 
 ```text
-        "The"       "cat"      "sleeps"
-          |           |           |
-          v           v           v
-         0.09        0.67        0.24
-          |           |           |
-          +-----------+-----------+
-                      |
-                      v
-              Weighted combination
-                      |
-                      v
-            New representation of
-                  "sleeps"
+"The"       "cat"      "sleeps"
+  |           |           |
+  v           v           v
+ 0.09        0.67        0.24
+  |           |           |
+  +-----------+-----------+
+              |
+              v
+      Weighted combination
+              |
+              v
+    New representation of
+          "sleeps"
 ```
 
 One important detail: these weights are not probabilities that a word is correct. They control how strongly the corresponding value vectors contribute to the attention output.
@@ -435,33 +435,33 @@ z = [0.57, 1.58]
 This is the attention output for `"sleeps"` in our example.
 
 ```text
-                Query: "sleeps"
-                       |
-                       v
-               Attention Weights
-                       |
-          +------------+------------+
-          |            |            |
-          v            v            v
-         0.09         0.67         0.24
-          |            |            |
-          v            v            v
-        [1,0]        [0,2]        [2,1]
-          |            |            |
-          v            v            v
-      [0.09,0]     [0,1.34]    [0.48,0.24]
-          |            |            |
-          +------------+------------+
-                       |
-                       v
-                  Vector Sum
-                       |
-                       v
-                 [0.57, 1.58]
-                       |
-                       v
-               Attention Output
-                 for "sleeps"
+          Query: "sleeps"
+                 |
+                 v
+         Attention Weights
+                 |
+    +------------+------------+
+    |            |            |
+    v            v            v
+   0.09         0.67         0.24
+    |            |            |
+    v            v            v
+  [1,0]        [0,2]        [2,1]
+    |            |            |
+    v            v            v
+[0.09,0]     [0,1.34]    [0.48,0.24]
+    |            |            |
+    +------------+------------+
+                 |
+                 v
+            Vector Sum
+                 |
+                 v
+           [0.57, 1.58]
+                 |
+                 v
+         Attention Output
+           for "sleeps"
 ```
 
 ### 4.4 What does this output actually represent?
@@ -479,40 +479,40 @@ The attention operation itself simply produces a weighted combination of value v
 Here is the complete process developed across the four steps:
 
 ```text
-                  "The cat sleeps"
-                         |
-                         v
-               Token Representations
-                         |
-                         v
-                 Learned Projections
-                         |
-              +----------+----------+
-              |          |          |
-              v          v          v
-           Queries      Keys      Values
-              |          |          |
-              +----+-----+          |
-                   |                |
-                   v                |
-             Dot Products           |
-                   |                |
-                   v                |
-             Relevance Scores       |
-                   |                |
-                   v                |
-                 Softmax            |
-                   |                |
-                   v                |
-             Attention Weights      |
-                   |                |
-                   +--------+-------+
-                            |
-                            v
-                       Weighted Sum
-                            |
-                            v
-                      Output Vector
+       "The cat sleeps"
+              |
+              v
+    Token Representations
+              |
+              v
+      Learned Projections
+              |
+   +----------+----------+
+   |          |          |
+   v          v          v
+Queries      Keys      Values
+   |          |          |
+   +----+-----+          |
+        |                |
+        v                |
+  Dot Products           |
+        |                |
+        v                |
+  Relevance Scores       |
+        |                |
+        v                |
+      Softmax            |
+        |                |
+        v                |
+  Attention Weights      |
+        |                |
+        +--------+-------+
+                 |
+                 v
+            Weighted Sum
+                 |
+                 v
+           Output Vector
 ```
 
 The mathematical expression summarizing the operation for a single query is:
@@ -558,16 +558,16 @@ Each input representation is multiplied by three learned matrices:
 - `W_V`: Value projection matrix.
 
 ```text
-                   Input vector
-                    x_sleeps
-                        |
-            +-----------+-----------+
-            |           |           |
-            v           v           v
-           W_Q         W_K         W_V
-            |           |           |
-            v           v           v
-          Query        Key        Value
+         Input vector
+          x_sleeps
+              |
+  +-----------+-----------+
+  |           |           |
+  v           v           v
+ W_Q         W_K         W_V
+  |           |           |
+  v           v           v
+Query        Key        Value
 ```
 
 Mathematically:

@@ -173,34 +173,34 @@ The executor embeds a client library that handles communication with Shard Manag
 The lifecycle is roughly:
 
 ```text
-       Executor starts
-              |
-              v
-  Register / send heartbeat
-              |
-              v
-  Receive shard assignments
-              |
-              v
-    Start shard processors
-              |
-              v
-   Execute application work
-              |
-              v
-    Measure per-shard load
-              |
-              v
-    Report load + liveness
-              |
-              v
- Receive updated assignments
-              |
-     +--------+--------+
-     |                 |
-     v                 v
- Start new        Stop removed
-   shards            shards
+      Executor starts
+             |
+             v
+ Register / send heartbeat
+             |
+             v
+ Receive shard assignments
+             |
+             v
+   Start shard processors
+             |
+             v
+  Execute application work
+             |
+             v
+   Measure per-shard load
+             |
+             v
+   Report load + liveness
+             |
+             v
+Receive updated assignments
+             |
+    +--------+--------+
+    |                 |
+    v                 v
+Start new        Stop removed
+  shards            shards
 ```
 
 The application integrates through a `ShardProcessor` interface exposing:

@@ -314,19 +314,19 @@ Consider the following race:
 Time    Controller             Coordinator
 ----    ----------             -----------
 
- T1     Reads desired size:
+T1      Reads desired size:
         8 CPU
 
- T2     Decides to remove
+T2      Decides to remove
         old 4 CPU replicas
 
- T3                            Receives new request:
+T3                             Receives new request:
                                desired size = 4 CPU
 
- T4     Sends command:
+T4      Sends command:
         Remove 4 CPU replicas
 
- T5                            ???
+T5                             ???
 ```
 
 The controller's decision was valid at T1 but became stale at T3.

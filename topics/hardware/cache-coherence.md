@@ -50,18 +50,18 @@ x = 10
 Both cores read `x`, bringing the cache line containing it into their respective L1 caches.
 
 ```text
-         Core 0                  Core 1
-    +--------------+        +--------------+
-    |   L1 Cache   |        |   L1 Cache   |
-    |              |        |              |
-    |    x = 10    |        |    x = 10    |
-    +--------------+        +--------------+
-            \                     /
-             \                   /
-              +-----------------+
-              |   Main Memory   |
-              |     x = 10      |
-              +-----------------+
+     Core 0                  Core 1
++--------------+        +--------------+
+|   L1 Cache   |        |   L1 Cache   |
+|              |        |              |
+|    x = 10    |        |    x = 10    |
++--------------+        +--------------+
+        \                     /
+         \                   /
+          +-----------------+
+          |   Main Memory   |
+          |     x = 10      |
+          +-----------------+
 ```
 
 Everything is consistent.
@@ -75,18 +75,18 @@ x = 20
 Without coherence, the system could end up with:
 
 ```text
-         Core 0                  Core 1
-    +--------------+        +--------------+
-    |   L1 Cache   |        |   L1 Cache   |
-    |              |        |              |
-    |    x = 20    |        |    x = 10    |
-    +--------------+        +--------------+
-            \                     /
-             \                   /
-              +-----------------+
-              |   Main Memory   |
-              |     x = 10      |
-              +-----------------+
+     Core 0                  Core 1
++--------------+        +--------------+
+|   L1 Cache   |        |   L1 Cache   |
+|              |        |              |
+|    x = 20    |        |    x = 10    |
++--------------+        +--------------+
+        \                     /
+         \                   /
+          +-----------------+
+          |   Main Memory   |
+          |     x = 10      |
+          +-----------------+
 ```
 
 There are now different cached values for the same address.
@@ -163,17 +163,17 @@ Step 1: Core 0 reads x.
 Core 0 fetches the cache line containing `x`. Assuming no other cache holds it:
 
 ```text
-               Core 0
-          +-------------+
-          |    x = 10   |
-          |  State: E   |
-          +-------------+
-                 |
-                 |
-          +-------------+
-          | Main Memory |
-          |    x = 10   |
-          +-------------+
+     Core 0
++-------------+
+|    x = 10   |
+|  State: E   |
++-------------+
+       |
+       |
++-------------+
+| Main Memory |
+|    x = 10   |
++-------------+
 ```
 
 Core 0 now holds the cache line in the Exclusive state.
@@ -185,17 +185,17 @@ Core 1 requests the same cache line.
 The coherence system recognizes that Core 0 already holds a copy. In this simplified MESI example:
 
 ```text
-           Core 0                Core 1
-      +-------------+       +-------------+
-      |   x = 10    |       |   x = 10    |
-      |  State: S   |       |  State: S   |
-      +-------------+       +-------------+
-              \                  /
-               \                /
-                +--------------+
-                | Main Memory  |
-                |    x = 10    |
-                +--------------+
+     Core 0                Core 1
++-------------+       +-------------+
+|   x = 10    |       |   x = 10    |
+|  State: S   |       |  State: S   |
++-------------+       +-------------+
+        \                  /
+         \                /
+          +--------------+
+          | Main Memory  |
+          |    x = 10    |
+          +--------------+
 ```
 
 Both cores can read the value.
@@ -284,16 +284,16 @@ This is handled by the hardware coherence machinery, using mechanisms such as sn
 In a classic snooping architecture, coherence requests are broadcast so other caches can inspect the requested address and react.
 
 ```text
-     Core 0         Core 1         Core 2
-       |              |              |
-     Cache 0        Cache 1        Cache 2
-       |              |              |
-       +--------------+--------------+
-                      |
-              Coherence Fabric
-                      |
-                      v
-                 Main Memory
+Core 0         Core 1         Core 2
+  |              |              |
+Cache 0        Cache 1        Cache 2
+  |              |              |
+  +--------------+--------------+
+                 |
+         Coherence Fabric
+                 |
+                 v
+            Main Memory
 ```
 
 When Core 0 requests exclusive ownership of a line, other caches can observe the request and invalidate matching copies.
@@ -305,19 +305,19 @@ This is conceptually straightforward, but broadcasting every coherence request b
 A directory maintains information about which caches may hold a particular line and which processor has ownership.
 
 ```text
-                 Coherence Directory
-              +-----------------------+
-              | Cache Line: 0x1000    |
-              |                       |
-              | Sharers: 0, 1         |
-              | Owner: None           |
-              +-----------+-----------+
-                          |
-              +-----------+-----------+
-              |                       |
-              v                       v
-           Cache 0                 Cache 1
-           State: S                State: S
+      Coherence Directory
+   +-----------------------+
+   | Cache Line: 0x1000    |
+   |                       |
+   | Sharers: 0, 1         |
+   | Owner: None           |
+   +-----------+-----------+
+               |
+   +-----------+-----------+
+   |                       |
+   v                       v
+Cache 0                 Cache 1
+State: S                State: S
 ```
 
 When Core 0 requests write ownership:
@@ -385,16 +385,16 @@ In a coherent multi-socket system, caches in different CPU packages still partic
 Suppose Core 0 on Socket 0 and Core 2 on Socket 1 repeatedly update the same cache line.
 
 ```text
-       SOCKET 0                  SOCKET 1
+SOCKET 0                  SOCKET 1
 
-       Core 0                    Core 2
-          |                         |
-          v                         v
-       Cache 0                   Cache 2
-          |                         |
-          +-----------+-------------+
-                      |
-                Interconnect
+ Core 0                    Core 2
+   |                         |
+   v                         v
+Cache 0                   Cache 2
+   |                         |
+   +-----------+-------------+
+               |
+          Interconnect
 ```
 
 A simplified sequence:
@@ -458,17 +458,17 @@ Suppose:
 There is no logical sharing between the two counters, but there is physical sharing of the cache line.
 
 ```text
-          Core 0                   Core 1
-             |                        |
-             v                        v
-         requests++                errors++
-             |                        |
-             +-----------+------------+
-                         |
-                  Same cache line
-                         |
-                         v
-                Ownership contention
+ Core 0                   Core 1
+    |                        |
+    v                        v
+requests++                errors++
+    |                        |
+    +-----------+------------+
+                |
+         Same cache line
+                |
+                v
+       Ownership contention
 ```
 
 Even though the cores update different variables, both need exclusive ownership of the same cache line.
@@ -539,24 +539,24 @@ Depending on the architecture, compiler, and language memory model, explicit syn
 For example, release/acquire atomics can establish the required ordering.
 
 ```text
-              Core 0
-                 |
-           Write data = 42
-                 |
-           Release store
-             ready = 1
-                 |
-                 |
-          synchronizes-with
-                 |
-                 v
-              Core 1
-                 |
-           Acquire load
-             ready == 1
-                 |
-                 v
-           Read data = 42
+    Core 0
+       |
+ Write data = 42
+       |
+ Release store
+   ready = 1
+       |
+       |
+synchronizes-with
+       |
+       v
+    Core 1
+       |
+ Acquire load
+   ready == 1
+       |
+       v
+ Read data = 42
 ```
 
 The acquire must read the value from the corresponding release sequence for the synchronization relationship to apply.
@@ -593,22 +593,22 @@ O — Owned
 This state allows a cache to retain responsibility for dirty data while other caches hold shared copies.
 
 ```text
-                  Core 0
-             +-------------+
-             |   x = 20    |
-             |  State: O   |
-             +-------------+
-                    |
-                    | Shared dirty data
-                    |
-             +-------------+
-             |   x = 20    |
-             |  State: S   |
-             +-------------+
-                  Core 1
+     Core 0
++-------------+
+|   x = 20    |
+|  State: O   |
++-------------+
+       |
+       | Shared dirty data
+       |
++-------------+
+|   x = 20    |
+|  State: S   |
++-------------+
+     Core 1
 
-               Main Memory
-                 x = 10
+  Main Memory
+    x = 10
 ```
 
 The owner is responsible for ensuring the modified data is eventually written back, while readers can hold valid shared copies.

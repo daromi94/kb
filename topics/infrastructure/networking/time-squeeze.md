@@ -15,32 +15,32 @@ When that limit is reached, Linux stops the current receive-processing cycle and
 Imagine a CPU receives 1,000 packets, but the networking subsystem is configured to process at most 300 packets per polling cycle.
 
 ```text
-                  NIC receives
-                  1000 packets
-                       |
-                       v
-                +-------------+
-                | NAPI Poll   |
-                |             |
-                | Budget: 300 |
-                +------+------+
-                       |
-                       v
-                Process packets
-                   1 ... 300
-                       |
-                       v
-                Budget exhausted
-                       |
-                       v
-                 TIME SQUEEZE
-                       |
-                       v
-               End current cycle
-                       |
-                       v
-                Remaining work
-                processed later
+   NIC receives
+   1000 packets
+        |
+        v
+ +-------------+
+ | NAPI Poll   |
+ |             |
+ | Budget: 300 |
+ +------+------+
+        |
+        v
+ Process packets
+    1 ... 300
+        |
+        v
+ Budget exhausted
+        |
+        v
+  TIME SQUEEZE
+        |
+        v
+End current cycle
+        |
+        v
+ Remaining work
+ processed later
 ```
 
 The packets are not necessarily dropped. Processing is deferred to another opportunity.
@@ -121,11 +121,11 @@ Configured limits:
   Time:    2000 us
 
 Time elapsed
-0       500      800              2000 us
+0       500      800                2000 us
 |--------|--------|-------------------|
                   ^
                   |
-          300 packets processed
+        300 packets processed
 
 Result:
   Packet budget exhausted
@@ -143,11 +143,11 @@ Configured limits:
   Time:    2000 us
 
 Time elapsed
-0             1000              2000 us
+0             1000                2000 us
 |---------------|-------------------|
                                     ^
                                     |
-                           180 packets processed
+                          180 packets processed
 
 Result:
   Time allowance exhausted
@@ -186,32 +186,32 @@ This is illustrative pseudocode; actual timing checks and NAPI scheduling are mo
 The important detail is what happens after the limit is reached.
 
 ```text
-                NET_RX_SOFTIRQ
-                      |
-                      v
-                 net_rx_action()
-                      |
-                      v
-                 NAPI poll()
-                      |
-                      v
-                Process packets
-                      |
-                      v
-               Budget exhausted?
-                    /     \
-                  No       Yes
-                   |        |
-                   v        v
-                Continue  time_squeeze++
-                            |
-                            v
-                      Defer remaining
-                          work
-                            |
-                            v
-                      NET_RX_SOFTIRQ
-                      runs again later
+ NET_RX_SOFTIRQ
+       |
+       v
+  net_rx_action()
+       |
+       v
+  NAPI poll()
+       |
+       v
+ Process packets
+       |
+       v
+Budget exhausted?
+     /     \
+   No       Yes
+    |        |
+    v        v
+ Continue  time_squeeze++
+             |
+             v
+       Defer remaining
+           work
+             |
+             v
+       NET_RX_SOFTIRQ
+       runs again later
 ```
 
 Under prolonged softirq pressure, deferred processing may run through the per-CPU `ksoftirqd/N` kernel thread. Linux also supports threaded NAPI configurations.
@@ -225,37 +225,37 @@ Time squeeze and packet drops are related, but they are not equivalent.
 Consider:
 
 ```text
-                   NIC RX Ring
-                +---------------+
-                | Incoming data |
-                +-------+-------+
-                        |
-                        v
-                  NAPI processing
-                        |
-                  Budget exhausted
-                        |
-                        v
-                   Time squeeze
-                        |
-                        v
-                  Work deferred
-                        |
-                        v
-                NIC continues receiving
-                        |
-                        v
-                Can buffers keep up?
-                    /       \
-                  Yes        No
-                   |          |
-                   v          v
-                No drops   RX ring or
-                           other buffers
-                           may overflow
-                                |
-                                v
-                           Packet drops
+   NIC RX Ring
++---------------+
+| Incoming data |
++-------+-------+
+        |
+        v
+  NAPI processing
+        |
+  Budget exhausted
+        |
+        v
+   Time squeeze
+        |
+        v
+  Work deferred
+        |
+        v
+NIC continues receiving
+        |
+        v
+Can buffers keep up?
+    /       \
+  Yes        No
+   |          |
+   v          v
+No drops   RX ring or
+           other buffers
+           may overflow
+                |
+                v
+           Packet drops
 ```
 
 Time squeeze is a signal that receive processing is reaching its configured execution limits, not proof that packets are being dropped.
@@ -314,21 +314,21 @@ ethtool -S eth0
 A particularly interesting situation is that most cores appear idle, but one CPU experiences substantial time squeeze.
 
 ```text
-               NIC with RSS
+    NIC with RSS
 
-                   NIC
-                    |
-             +------+------+
-             |      |      |
-             v      v      v
-           RX 0   RX 1   RX 2
-             |      |      |
-             v      v      v
-           CPU 0  CPU 1  CPU 2
+        NIC
+         |
+  +------+------+
+  |      |      |
+  v      v      v
+RX 0   RX 1   RX 2
+  |      |      |
+  v      v      v
+CPU 0  CPU 1  CPU 2
 
-           10%    100%    15%
-                  ^^^^
-               Bottleneck
+10%    100%    15%
+       ^^^^
+    Bottleneck
 ```
 
 This can happen when incoming traffic is unevenly distributed across RX queues.
@@ -390,27 +390,27 @@ Time squeeze illustrates an important operating-systems concept: bounded work pe
 Linux cannot simply give networking unlimited CPU execution whenever traffic arrives. It must coordinate packet processing with the rest of the machine.
 
 ```text
-       Network traffic arrives
+Network traffic arrives
+            |
+            v
+   Work needs CPU time
+            |
+            v
+   Process bounded batch
+            |
+            v
+  More work remaining?
+       /         \
+     No           Yes
+      |            |
+      v            v
+   Finish       Defer work
                    |
                    v
-          Work needs CPU time
+          Other work may run
                    |
                    v
-          Process bounded batch
-                   |
-                   v
-         More work remaining?
-              /         \
-            No           Yes
-             |            |
-             v            v
-          Finish       Defer work
-                          |
-                          v
-                 Other work may run
-                          |
-                          v
-                    Resume later
+             Resume later
 ```
 
 This is closely related to mechanisms used in distributed systems, including cooperative scheduling, bounded processing batches, execution quanta, and admission control.

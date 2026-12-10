@@ -51,17 +51,17 @@ An RNN consists of a recurrent computational unit, often called an RNN cell.
 At each time step, the cell reads an input, updates its internal state, and can produce an output.
 
 ```text
-                  h(t-1)
-                    |
-                    v
-              +----------+
-    x(t) ---->| RNN Cell |----> h(t)
-              +----------+        |
-                    |             |
-                    v             |
-                   y(t)           |
-                                  v
-                             Next RNN Cell
+              h(t-1)
+                |
+                v
+          +----------+
+x(t) ---->| RNN Cell |----> h(t)
+          +----------+        |
+                |             |
+                v             |
+               y(t)           |
+                              v
+                         Next RNN Cell
 ```
 
 Where:
@@ -125,21 +125,21 @@ Consider:
 An RNN performing sentiment analysis might process the sentence as follows:
 
 ```text
-Time     Input       Hidden State
-----     -----       ------------
-t=0      -           h0 (initialized)
+Time     Input                       Hidden State
+----     -----                       ------------
+t=0      -                           h0 (initialized)
 
 
-t=1      "The" ----> h1
-                         |
-                         v
-t=2      "movie" ------> h2
-                             |
-                             v
-t=3      "was" ------------> h3
-                                 |
-                                 v
-t=4      "not" ----------------> h4
+t=1      "The"                 ----> h1
+                                     |
+                                     v
+t=2      "movie"             ------> h2
+                                     |
+                                     v
+t=3      "was"         ------------> h3
+                                     |
+                                     v
+t=4      "not"     ----------------> h4
                                      |
                                      v
 t=5      "good" -------------------> h5
@@ -168,13 +168,13 @@ An RNN is called recurrent because the same computational operation is applied r
 An equivalent representation is to unroll the RNN over time:
 
 ```text
-            h0          h1          h2          h3
-            |           |           |           |
-            v           v           v           v
-    x1 -->[RNN]--h1-->[RNN]--h2-->[RNN]--h3-->[RNN]
-            |           |           |           |
-            v           v           v           v
-            y1          y2          y3          y4
+        h0          h1          h2          h3
+        |           |           |           |
+        v           v           v           v
+x1 -->[RNN]--h1-->[RNN]--h2-->[RNN]--h3-->[RNN]
+        |           |           |           |
+        v           v           v           v
+        y1          y2          y3          y4
 ```
 
 Here, each RNN box represents the same cell with the same trainable parameters, evaluated at a different time step.

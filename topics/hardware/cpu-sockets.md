@@ -74,9 +74,9 @@ CPU PACKAGE
 |   +------------+  +------------+   |
 |                                    |
 +------------------------------------+
-           |            |
-           v            v
-         DRAM          PCIe
+           |               |
+           v               v
+          DRAM            PCIe
 ```
 
 This is a conceptual diagram, not a universal physical layout. Cache organization and placement differ between processors.
@@ -90,23 +90,23 @@ A computer can have one or multiple physical CPU sockets.
 ### Single-socket system
 
 ```text
-             +------------------+
-             |     SOCKET 0     |
-             |                  |
-             |  CPU Package     |
-             |  16 CPU cores    |
-             |  Memory Ctrl     |
-             |  PCIe Ctrl       |
-             +------------------+
-                |          |
-                |          +---- PCIe devices
-                |
-          +-----+-----+
-          |           |
-       Memory      Memory
-       Channel 0   Channel 1
-          |           |
-         RAM         RAM
+       +------------------+
+       |     SOCKET 0     |
+       |                  |
+       |  CPU Package     |
+       |  16 CPU cores    |
+       |  Memory Ctrl     |
+       |  PCIe Ctrl       |
+       +------------------+
+          |          |
+          |          +---- PCIe devices
+          |
+    +-----+-----+
+    |           |
+ Memory      Memory
+Channel 0   Channel 1
+    |           |
+   RAM         RAM
 ```
 
 All 16 cores belong to the same processor package.
@@ -152,21 +152,21 @@ NUMA (Non-Uniform Memory Access) means that memory-access latency and bandwidth 
 Consider a dual-socket server:
 
 ```text
-                   INTERCONNECT
-             +---------------------+
-             |                     |
-       +-----+------+        +-----+------+
-       |  SOCKET 0  |        |  SOCKET 1  |
-       |            |        |            |
-       |   Core 0   |        |   Core 16  |
-       |   Core 1   |        |   Core 17  |
-       |   ...      |        |   ...      |
-       +-----+------+        +-----+------+
-             |                     |
-             |                     |
-       +-----+------+        +-----+------+
-       |   RAM 0    |        |   RAM 1    |
-       +------------+        +------------+
+            INTERCONNECT
+      +---------------------+
+      |                     |
++-----+------+        +-----+------+
+|  SOCKET 0  |        |  SOCKET 1  |
+|            |        |            |
+|   Core 0   |        |   Core 16  |
+|   Core 1   |        |   Core 17  |
+|   ...      |        |   ...      |
++-----+------+        +-----+------+
+      |                     |
+      |                     |
++-----+------+        +-----+------+
+|   RAM 0    |        |   RAM 1    |
++------------+        +------------+
 ```
 
 Suppose Core 0 needs to read some data.

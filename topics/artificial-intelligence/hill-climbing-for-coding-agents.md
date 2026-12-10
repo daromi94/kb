@@ -7,33 +7,33 @@ Rather than expecting the agent to produce an optimal solution on its first atte
 The core loop looks like this:
 
 ```text
-     Initial implementation
-               |
-               v
-     Evaluate current code <---------------+
-               |                           |
-               v                           |
-      Identify a weakness                  |
-               |                           |
-               v                           |
-     Propose a small change                |
-               |                           |
-               v                           |
-       Implement and test                  |
-               |                           |
-               v                           |
-        Did it improve?                    |
-               |                           |
-     +---------+---------+                 |
-     |                   |                 |
-    Yes                  No                |
-     |                   |                 |
-     v                   v                 |
-    Keep               Revert              |
-     |                   |                 |
-     +---------+---------+                 |
-               |                           |
-               +-- Repeat -----------------+
+ Initial implementation
+           |
+           v
+ Evaluate current code <---------------+
+           |                           |
+           v                           |
+  Identify a weakness                  |
+           |                           |
+           v                           |
+ Propose a small change                |
+           |                           |
+           v                           |
+   Implement and test                  |
+           |                           |
+           v                           |
+    Did it improve?                    |
+           |                           |
+ +---------+---------+                 |
+ |                   |                 |
+Yes                  No                |
+ |                   |                 |
+ v                   v                 |
+Keep               Revert              |
+ |                   |                 |
+ +---------+---------+                 |
+           |                           |
+           +-- Repeat -----------------+
 ```
 
 **The coding agent searches through possible implementations and uses feedback to decide what to try next.**
@@ -153,21 +153,21 @@ In optimization theory, a **neighborhood** consists of the candidate solutions t
 For agentic coding, the neighborhood corresponds to the changes the agent is allowed or encouraged to investigate.
 
 ```text
-                  Current code
-                       |
-       +---------------+---------------+
-       |               |               |
-       v               v               v
-     Change          Change          Change
-   algorithm      data layout      allocation
-       |               |               |
-       v               v               v
-  Candidate A     Candidate B     Candidate C
-       |               |               |
-       +---------------+---------------+
-                       |
-                       v
-                Evaluate changes
+                Current code
+                     |
+     +---------------+---------------+
+     |               |               |
+     v               v               v
+   Change          Change          Change
+ algorithm      data layout      allocation
+     |               |               |
+     v               v               v
+Candidate A     Candidate B     Candidate C
+     |               |               |
+     +---------------+---------------+
+                     |
+                     v
+              Evaluate changes
 ```
 
 A prompt might restrict the agent to one conceptual optimization per iteration.

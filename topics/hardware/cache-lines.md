@@ -131,44 +131,44 @@ This is one reason sequential memory access is often extremely efficient.
 Consider a processor with three cache levels.
 
 ```text
-              CPU CORE
-          +--------------+
-          |              |
-          | Load address |
-          |    0x1004    |
-          +------+-------+
-                 |
-                 v
-          +--------------+
-          |   L1 Cache   |
-          |              |
-          |  64B lines   |
-          +------+-------+
-                 |
-              L1 miss
-                 |
-                 v
-          +--------------+
-          |   L2 Cache   |
-          |              |
-          |  64B lines   |
-          +------+-------+
-                 |
-              L2 miss
-                 |
-                 v
-          +--------------+
-          |   L3 Cache   |
-          |              |
-          |  64B lines   |
-          +------+-------+
-                 |
-              L3 miss
-                 |
-                 v
-          +--------------+
-          |     DRAM     |
-          +--------------+
+    CPU CORE
++--------------+
+|              |
+| Load address |
+|    0x1004    |
++------+-------+
+       |
+       v
++--------------+
+|   L1 Cache   |
+|              |
+|  64B lines   |
++------+-------+
+       |
+    L1 miss
+       |
+       v
++--------------+
+|   L2 Cache   |
+|              |
+|  64B lines   |
++------+-------+
+       |
+    L2 miss
+       |
+       v
++--------------+
+|   L3 Cache   |
+|              |
+|  64B lines   |
++------+-------+
+       |
+    L3 miss
+       |
+       v
++--------------+
+|     DRAM     |
++--------------+
 ```
 
 This is a conceptual lookup path; real implementations can perform some operations in parallel, use coherence transfers, and fetch data through additional buffers.

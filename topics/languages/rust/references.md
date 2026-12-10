@@ -227,17 +227,17 @@ This does not compile.
 Both mutable references would need to be active simultaneously.
 
 ```text
-                 String
-                    |
-        +-----------+-----------+
-        |                       |
-        v                       v
- r1: &mut String         r2: &mut String
-        |                       |
-        +-----------X-----------+
-                    |
-               Conflicting
-             mutable access
+                String
+                   |
+       +-----------+-----------+
+       |                       |
+       v                       v
+r1: &mut String         r2: &mut String
+       |                       |
+       +-----------X-----------+
+                   |
+              Conflicting
+            mutable access
 ```
 
 **Rust rejects overlapping exclusive borrows of the same value.**

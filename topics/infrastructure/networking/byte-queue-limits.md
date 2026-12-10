@@ -352,7 +352,7 @@ Outstanding bytes
       +----------------------------> Time
                 ^             ^
                 |             |
-           Starvation    Starvation
+            Starvation    Starvation
 ```
 
 The NIC consumes the available work before completion processing allows the networking stack to submit additional data.

@@ -576,7 +576,7 @@ In autoregressive inference, previously processed tokens do not need to have the
 A KV cache stores those representations for reuse.
 
 ```text
-   GENERATION STEP t
+GENERATION STEP t
 
 New Token Representation
            |
